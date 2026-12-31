@@ -1,0 +1,19 @@
+[Unit]
+Description=Shared clipboard server
+
+[Service]
+Type=exec
+User=sclipd
+ExecStart=/usr/local/bin/sclipd serve -data /var/lib/sclipd
+StateDirectory=sclipd
+StateDirectoryMode=0700
+MemoryMax=200M
+Environment=GOMEMLIMIT=100MiB
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

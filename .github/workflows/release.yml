@@ -1,0 +1,84 @@
+# Builds the archives and runs sclip-check from them on real Macs, Windows
+# computers and Linux. A tag such as v1.0.0 then becomes a release.
+name: Build, check and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          CGO_ENABLED=1 scripts/go.sh test -race ./internal/...
+          case $GITHUB_REF in refs/tags/v*) version=${GITHUB_REF_NAME#v} ;; *) version=dev ;; esac
+          scripts/build.sh $version
+          scripts/package.sh $version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/release/
+          if-no-files-found: error
+  check:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: macos-arm64, runner: macos-26}
+          - {system: macos-arm64, runner: macos-15}
+          - {system: macos-amd64, runner: macos-15-intel}
+          - {system: windows-amd64, runner: windows-2025}
+          - {system: windows-arm64, runner: windows-11-arm}
+          - {system: linux-amd64, runner: ubuntu-24.04}
+          - {system: linux-arm64, runner: ubuntu-24.04-arm}
+    name: ${{ matrix.system }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Unpack
+        run: |
+          case ${{ matrix.system }} in
+          windows-*) 7z x -y sclip-*-${{ matrix.system }}.zip ;;
+          *) tar -xzf sclip-*-${{ matrix.system }}.tar.gz ;;
+          esac
+          rm sclip-*.zip sclip-*.tar.gz
+          mv sclip-*-${{ matrix.system }} programs
+          programs/sclip version
+      - name: Check
+        if: runner.os != 'Linux'
+        run: programs/sclip-check -install
+      - name: Check in a virtual X11 desktop
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb xclip dbus-x11 dunst
+          xvfb-run -a dbus-run-session -- sh -c 'dunst & sleep 2; programs/sclip-check -install'
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release && sha256sum -c SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "docs/releases/$GITHUB_REF_NAME.md"

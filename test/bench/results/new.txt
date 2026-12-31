@@ -1,0 +1,25 @@
+Relay mean ping-pong (ms) 0.099
+Idle LAN (120 s after 30 s settling)
+Process        CPU ms   wakeups   PSS KiB   private KiB
+sclipd          0.134         4      9592          9592
+sender          0.101         4      6476          2588
+Per device/hour       up B     down B  up writes down writes
+                      0.00       0.00       0.00       0.00
+LAN per copy   n    CPU ms (server / send / recv)   write B   syscw   conns      up B     down B
+100B         100     0.669     1.180     0.664    4096.00    5.01    0.00     242.83     716.84
+10MB           1    25.501    10.237    17.029 10002432.00  935.00    2.00 10021038.00 10024072.00
+Peak KiB (server / send / recv) 10784 14316 12292 reset True True True
+Path   State  Copy     n    popup med   popup max   ready med   ready max
+lan    warm   100B    10       3.560       4.091       3.532       4.187
+lan    warm   100KB   10       4.310       5.620       5.039       7.555
+lan    warm   folder  10       4.780       5.971       6.001       7.989
+lan    warm   10MB    10      95.376      97.017      95.765      97.062
+lan    idle   100B     5       4.130       6.163       4.171       8.406
+lan    idle   folder   5       5.865       6.382       7.255       8.353
+wan    warm   100B    10      53.286      54.985      53.360      55.067
+wan    warm   100KB   10      54.239      55.431      55.181      56.808
+wan    warm   folder  10      56.908      57.231      60.756      61.631
+wan    warm   10MB    10    1717.001    1819.172    1730.445    1912.787
+wan    idle   100B     5      54.016      54.250      54.039      54.332
+wan    idle   folder   5      58.488      59.326      62.385      64.307
+{"ping_ms":0.099,"idle":{"seconds":120.103,"sclipd":{"cpu_ms":0.134,"wakeups":4,"pss_kib":9592,"private_kib":9592},"sender":{"cpu_ms":0.101,"wakeups":4,"pss_kib":6476,"private_kib":2588},"per_device_hour":{"down_bytes":0.0,"down_writes":0.0,"up_bytes":0.0,"up_writes":0.0}},"100B":{"count":100,"cpu_ms":{"sclipd":0.669,"sender":1.18,"receiver":0.664},"write_bytes":4096.0,"syscw":5.01,"connections":0.0,"up_bytes":242.83,"down_bytes":716.84},"10MB":{"count":1,"cpu_ms":{"sclipd":25.501,"sender":10.237,"receiver":17.029},"write_bytes":10002432.0,"syscw":935.0,"connections":2.0,"up_bytes":10021038.0,"down_bytes":10024072.0,"peak_kib":{"sclipd":10784,"sender":14316,"receiver":12292},"reset":{"sclipd":true,"sender":true,"receiver":true}},"latency_ms":[{"profile":"lan","state":"warm","copy":"100B","n":10,"popup_median":3.56,"popup_max":4.091,"ready_median":3.532,"ready_max":4.187},{"profile":"lan","state":"warm","copy":"100KB","n":10,"popup_median":4.31,"popup_max":5.62,"ready_median":5.039,"ready_max":7.555},{"profile":"lan","state":"warm","copy":"folder","n":10,"popup_median":4.78,"popup_max":5.971,"ready_median":6.001,"ready_max":7.989},{"profile":"lan","state":"warm","copy":"10MB","n":10,"popup_median":95.376,"popup_max":97.017,"ready_median":95.765,"ready_max":97.062},{"profile":"lan","state":"idle","copy":"100B","n":5,"popup_median":4.13,"popup_max":6.163,"ready_median":4.171,"ready_max":8.406},{"profile":"lan","state":"idle","copy":"folder","n":5,"popup_median":5.865,"popup_max":6.382,"ready_median":7.255,"ready_max":8.353},{"profile":"wan","state":"warm","copy":"100B","n":10,"popup_median":53.286,"popup_max":54.985,"ready_median":53.36,"ready_max":55.067},{"profile":"wan","state":"warm","copy":"100KB","n":10,"popup_median":54.239,"popup_max":55.431,"ready_median":55.181,"ready_max":56.808},{"profile":"wan","state":"warm","copy":"folder","n":10,"popup_median":56.908,"popup_max":57.231,"ready_median":60.756,"ready_max":61.631},{"profile":"wan","state":"warm","copy":"10MB","n":10,"popup_median":1717.001,"popup_max":1819.172,"ready_median":1730.445,"ready_max":1912.787},{"profile":"wan","state":"idle","copy":"100B","n":5,"popup_median":54.016,"popup_max":54.25,"ready_median":54.039,"ready_max":54.332},{"profile":"wan","state":"idle","copy":"folder","n":5,"popup_median":58.488,"popup_max":59.326,"ready_median":62.385,"ready_max":64.307}]}

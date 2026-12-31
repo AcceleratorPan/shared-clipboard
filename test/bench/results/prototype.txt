@@ -1,0 +1,25 @@
+Relay mean ping-pong (ms) 0.134
+Idle LAN (120 s after 30 s settling)
+Process        CPU ms   wakeups   PSS KiB   private KiB
+sclipd          8.829       253      9312          9312
+sender         32.212       792      6304          2436
+Per device/hour       up B     down B  up writes down writes
+                      0.00    7193.79       0.00     239.79
+LAN per copy   n    CPU ms (server / send / recv)   write B   syscw   conns      up B     down B
+100B         100     2.616     2.450     1.207    8192.00   12.23    0.02     942.64     991.69
+10MB           1    42.281    25.075    32.032 10006528.00 1233.00    0.00 10015239.00 10015598.00
+Peak KiB (server / send / recv) 13840 14732 11616 reset True True True
+Path   State  Copy     n    popup med   popup max   ready med   ready max
+lan    warm   100B    10     111.659     113.220     113.502     114.926
+lan    warm   100KB   10     112.948     115.268     115.685     119.734
+lan    warm   folder  10     113.520     120.031     117.300     124.945
+lan    warm   10MB    10     210.176     216.172     299.716     305.167
+lan    idle   100B     5     113.953     116.614     119.644     122.143
+lan    idle   folder   5     116.929     124.060     123.261     131.670
+wan    warm   100B    10     260.859     261.518     312.410     315.673
+wan    warm   100KB   10     277.784     279.983     345.519     347.264
+wan    warm   folder  10     265.916     269.699     321.981     325.795
+wan    warm   10MB    10    1879.987    1884.683    3540.343    3548.911
+wan    idle   100B     5     363.589     366.181     519.056     520.291
+wan    idle   folder   5     368.616     372.222     528.156     531.733
+{"ping_ms":0.134,"idle":{"seconds":120.104,"sclipd":{"cpu_ms":8.829,"wakeups":253,"pss_kib":9312,"private_kib":9312},"sender":{"cpu_ms":32.212,"wakeups":792,"pss_kib":6304,"private_kib":2436},"per_device_hour":{"down_bytes":7193.79,"down_writes":239.79,"up_bytes":0.0,"up_writes":0.0}},"100B":{"count":100,"cpu_ms":{"sclipd":2.616,"sender":2.45,"receiver":1.207},"write_bytes":8192.0,"syscw":12.23,"connections":0.02,"up_bytes":942.64,"down_bytes":991.69},"10MB":{"count":1,"cpu_ms":{"sclipd":42.281,"sender":25.075,"receiver":32.032},"write_bytes":10006528.0,"syscw":1233.0,"connections":0.0,"up_bytes":10015239.0,"down_bytes":10015598.0,"peak_kib":{"sclipd":13840,"sender":14732,"receiver":11616},"reset":{"sclipd":true,"sender":true,"receiver":true}},"latency_ms":[{"profile":"lan","state":"warm","copy":"100B","n":10,"popup_median":111.659,"popup_max":113.22,"ready_median":113.502,"ready_max":114.926},{"profile":"lan","state":"warm","copy":"100KB","n":10,"popup_median":112.948,"popup_max":115.268,"ready_median":115.685,"ready_max":119.734},{"profile":"lan","state":"warm","copy":"folder","n":10,"popup_median":113.52,"popup_max":120.031,"ready_median":117.3,"ready_max":124.945},{"profile":"lan","state":"warm","copy":"10MB","n":10,"popup_median":210.176,"popup_max":216.172,"ready_median":299.716,"ready_max":305.167},{"profile":"lan","state":"idle","copy":"100B","n":5,"popup_median":113.953,"popup_max":116.614,"ready_median":119.644,"ready_max":122.143},{"profile":"lan","state":"idle","copy":"folder","n":5,"popup_median":116.929,"popup_max":124.06,"ready_median":123.261,"ready_max":131.67},{"profile":"wan","state":"warm","copy":"100B","n":10,"popup_median":260.859,"popup_max":261.518,"ready_median":312.41,"ready_max":315.673},{"profile":"wan","state":"warm","copy":"100KB","n":10,"popup_median":277.784,"popup_max":279.983,"ready_median":345.519,"ready_max":347.264},{"profile":"wan","state":"warm","copy":"folder","n":10,"popup_median":265.916,"popup_max":269.699,"ready_median":321.981,"ready_max":325.795},{"profile":"wan","state":"warm","copy":"10MB","n":10,"popup_median":1879.987,"popup_max":1884.683,"ready_median":3540.343,"ready_max":3548.911},{"profile":"wan","state":"idle","copy":"100B","n":5,"popup_median":363.589,"popup_max":366.181,"ready_median":519.056,"ready_max":520.291},{"profile":"wan","state":"idle","copy":"folder","n":5,"popup_median":368.616,"popup_max":372.222,"ready_median":528.156,"ready_max":531.733}]}
