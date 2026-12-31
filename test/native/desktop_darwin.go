@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"html"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -69,6 +70,16 @@ function run(argv) {
     }
     pb.clearContents
     if (!pb.writeObjects(objects)) throw Error('Cannot write pasteboard')
+    if (op === 'files') {
+        // File items still on their way are lost if their program quits now.
+        // Finder stays open too.
+        const count = pb.changeCount
+        $.NSFileHandle.fileHandleWithStandardOutput.writeData($('written').dataUsingEncoding(utf8))
+        while (pb.changeCount === count) {
+            delay(0.05)
+            $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.date)
+        }
+    }
 }
 `
 
@@ -81,6 +92,22 @@ func (c *check) clip(ctx context.Context, action, data string) (string, error) {
 		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
 			return "", err
 		}
+	}
+	if action == "files" {
+		// It runs until the next copy.
+		cmd := exec.CommandContext(c.ctx, tool, "-l", "JavaScript", "-e", jxa, action, path)
+		out, err := cmd.StdoutPipe()
+		if err != nil {
+			return "", err
+		}
+		if err := cmd.Start(); err != nil {
+			return "", err
+		}
+		limit := time.AfterFunc(10*time.Second, func() { cmd.Process.Kill() })
+		_, err = io.ReadFull(out, make([]byte, len("written")))
+		limit.Stop()
+		go cmd.Wait()
+		return "", err
 	}
 	cmd := exec.CommandContext(ctx, tool, "-l", "JavaScript", "-e", jxa, action, path)
 	if err := cmd.Run(); err != nil || !read {
