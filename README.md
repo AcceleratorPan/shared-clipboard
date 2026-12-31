@@ -102,9 +102,9 @@ sudo -u sclipd sclipd revoke ID
 - **Server messages:** `journalctl -u sclipd`. It logs only starts, pairings, removed computers and errors. For one line per copy and request, add `-v` after `serve` in `/etc/systemd/system/sclipd.service`, then run `sudo systemctl daemon-reload` and `sudo systemctl restart sclipd`.
 - **"This device is no longer paired":** pair it again with a new code.
 
-## Check a real Mac or Windows PC
+## Check your computer
 
-The Mac version has only been compiled so far, and the Windows version has only run under Wine. `sclip-check` tests the real program on such a computer. It needs no server and no second computer: it starts a server of its own that only this computer can reach, plays the other computer, and copies and pastes with the system's own tools.
+`sclip-check` tests the real program on your computer. Every release passes it on macOS 15 and 26, Windows Server 2025, Windows 11 on ARM and Ubuntu 24.04 before it is published. It needs no server and no second computer: it starts a server of its own that only this computer can reach, plays the other computer, and copies and pastes with the system's own tools.
 
 1. Stop the agent if it runs. Open a terminal in the unpacked folder, where `sclip-check` is next to `sclip`.
 2. Run `./sclip-check`, or `.\sclip-check.exe` on Windows, and leave the clipboard alone for a minute or two. Afterwards the text that was on the clipboard is back.
@@ -112,7 +112,7 @@ The Mac version has only been compiled so far, and the Windows version has only 
 
 `sclip-check -install` also tests the start at login; it registers the program and removes it again.
 
-A few things need a person. After the setup, please try these once on each, together with a second computer:
+A few things need a person: nobody has yet watched the popups or tried Finder, Explorer, sleep and a real login. After the setup, please try these once on each computer, together with a second one:
 
 1. `sclip selftest`, with the agent stopped, shows only PASS and a popup.
 2. Text with line breaks and an emoji, in both directions. The popup appears on the computer you copied on.
@@ -130,4 +130,4 @@ test/images/build.sh wine
 test/all.sh
 ```
 
-`test/e2e` runs a server and two Linux desktops, `test/gnome` the agent in a GNOME Wayland session, `test/wine` the Windows programs, and `test/native` tries `sclip-check` itself. `test/bench/run.sh DIR` measures the speed and the idle cost of the programs in a folder; it takes about 23 minutes and needs a quiet machine. Each has a `RESULT.md` with its last result. [SPEC.md](SPEC.md) describes the design.
+`test/e2e` runs a server and two Linux desktops, `test/gnome` the agent in a GNOME Wayland session, `test/wine` the Windows programs, and `test/native` tries `sclip-check` itself. `test/bench/run.sh DIR` measures the speed and the idle cost of the programs in a folder; it takes about 23 minutes and needs a quiet machine. Each has a `RESULT.md` with its last result. On GitHub, every push builds the archives and runs `sclip-check` from them on real Macs, Windows computers and Linux; a tag such as `v1.0.0` also publishes them. [SPEC.md](SPEC.md) describes the design.
