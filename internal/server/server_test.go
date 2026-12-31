@@ -474,8 +474,8 @@ func TestLiveDownload(t *testing.T) {
 				}
 			}
 			if end != "commit" {
-				if _, err := io.ReadAll(res.Body); err != io.ErrUnexpectedEOF {
-					t.Fatal("live response was not cut", err)
+				if _, err := io.ReadAll(res.Body); err == nil {
+					t.Fatal("live response was not cut")
 				}
 			}
 			h.noTemp()
@@ -587,8 +587,9 @@ func TestStalledDownload(t *testing.T) {
 		h.checkSpace()
 	}
 	h.reply(rd, 200)
-	if _, err := io.Copy(io.Discard, res.Body); err != io.ErrUnexpectedEOF {
-		t.Fatal("expected interrupted download", err)
+	// The connection can break within a TLS record, so the error varies.
+	if _, err := io.Copy(io.Discard, res.Body); err == nil {
+		t.Fatal("interrupted download looks complete")
 	}
 }
 
