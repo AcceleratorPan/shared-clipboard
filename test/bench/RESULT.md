@@ -38,6 +38,6 @@ A server and two Linux X11 desktops run in containers. "Slow network" goes throu
 
 ## What this does not show
 
-- Only Linux was measured. On Windows the agent waits 15 ms after a change and on macOS 30 ms, because programs there write the clipboard in several steps. macOS also has to look for changes itself: from every 0.1 s while the computer is in use to every 3 s when nobody has used it for 5 minutes.
+- Only Linux was measured. On Windows the agent waits 15 ms after a change, and on macOS 30 ms for text and 60 ms for files, because programs there write the clipboard in several steps. macOS also has to look for changes itself: from every 0.1 s while the computer is in use to every 3 s when nobody has used it for 5 minutes.
 - The CPU time for a 10 MB file comes from a single copy.
 - OS keep-alive packets carry no data and are not counted.

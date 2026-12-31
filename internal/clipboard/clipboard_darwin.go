@@ -27,7 +27,7 @@ var (
 
 	poolClass, stringClass, arrayClass, urlClass objc.ID
 	pasteboard, urlClasses, urlOptions           objc.ID
-	plainText, concealed, transient              objc.ID
+	plainText, fileType, concealed, transient    objc.ID
 
 	selNew, drain, alloc, initBytes, autorelease, byteLength, utf8String objc.SEL
 	changeCount, clearContents, types, contains, pasteboardItems         objc.SEL
@@ -98,6 +98,7 @@ var loadAppKit = sync.OnceValue(func() error {
 	retain := sel("retain")
 	pasteboard = class("NSPasteboard").Send(sel("generalPasteboard")).Send(retain)
 	plainText = nsString("public.utf8-plain-text").Send(retain)
+	fileType = nsString("public.file-url").Send(retain)
 	concealed = nsString("org.nspasteboard.ConcealedType").Send(retain)
 	transient = nsString("org.nspasteboard.TransientType").Send(retain)
 	urlClasses = class("NSArray").Send(sel("arrayWithObject:"), urlClass).Send(retain)
@@ -135,29 +136,61 @@ func (c *macClipboard) withPasteboard(fn func(objc.ID) error) error {
 	return fn(pasteboard)
 }
 
+// view tells whether a copy is still being written. The change count does not:
+// it moves when a program clears the pasteboard, before the program writes the
+// items one after the other.
+type view struct {
+	items, types uint // types of the last item
+	files        bool
+}
+
+func look(pb objc.ID) view {
+	items := pb.Send(pasteboardItems)
+	n := objc.Send[uint](items, count)
+	if n == 0 {
+		return view{}
+	}
+	t := items.Send(objectAtIndex, n-1).Send(types)
+	return view{n, objc.Send[uint](t, count), objc.Send[bool](t, contains, fileType)}
+}
+
 func (c *macClipboard) Watch(ctx context.Context) (<-chan struct{}, error) {
 	changes := make(chan struct{}, 1)
 	last := -1
-	pending := false
+	var changed, since time.Time // of the latest copy, and of its latest view
+	var seen, sent view
 	var delay time.Duration
 	poll := func(pb objc.ID) error {
 		netwatch.Tick()
 		// NSInteger has the same width as ID. Send reuses the bound msgSend.
-		now := int(pb.Send(changeCount))
-		if now != last {
-			pending = last != -1 && now != c.own
-			last = now
-			if pending {
-				delay = 30 * time.Millisecond
-				return nil
+		if now := int(pb.Send(changeCount)); now != last {
+			changed = time.Time{}
+			if last != -1 && now != c.own {
+				changed = time.Now()
 			}
-		} else if pending {
-			pending = false
-			c.signalled = now
-			select {
-			case changes <- struct{}{}:
-			default:
+			last, since, seen, sent = now, changed, view{}, view{}
+		}
+		// Signal a copy when it has stopped growing, and again if it grows later.
+		if age := time.Since(changed); age < 5*time.Second {
+			if v := look(pb); v != seen {
+				seen, since = v, time.Now()
 			}
+			quiet := 30 * time.Millisecond
+			if seen.files {
+				quiet *= 2
+			}
+			if seen != sent && seen.items > 0 && time.Since(since) >= quiet {
+				sent, c.signalled = seen, last
+				select {
+				case changes <- struct{}{}:
+				default:
+				}
+			}
+			delay = 100 * time.Millisecond
+			if seen != sent && age < 500*time.Millisecond {
+				delay = 15 * time.Millisecond
+			}
+			return nil
 		}
 		switch idle := idleSeconds(combinedSession, anyInput); {
 		case idle <= 3:
@@ -253,36 +286,20 @@ func readPasteboard(pb objc.ID) (Content, error) {
 	return Content{}, nil
 }
 
-func (c *macClipboard) Read(ctx context.Context) (Content, error) {
-	var content Content
-	var expected int
-	for attempt := 0; ; attempt++ {
-		err := c.withPasteboard(func(pb objc.ID) error {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			if attempt == 0 {
-				expected, c.signalled = c.signalled, -1
-			}
-			if expected != -1 && int(pb.Send(changeCount)) != expected {
-				expected = -1
-				return nil
-			}
-			var err error
-			content, err = readPasteboard(pb)
+func (c *macClipboard) Read(ctx context.Context) (content Content, err error) {
+	err = c.withPasteboard(func(pb objc.ID) error {
+		if err := ctx.Err(); err != nil {
 			return err
-		})
-		if err != nil || content.Secret || content.Kind != None || expected == -1 || attempt == 3 {
-			return content, err
 		}
-		select {
-		case <-ctx.Done():
-			return Content{}, ctx.Err()
-		case <-c.done:
-			return Content{}, os.ErrClosed
-		case <-time.After(50 * time.Millisecond):
+		signalled := c.signalled
+		c.signalled = -1
+		if signalled != -1 && int(pb.Send(changeCount)) != signalled {
+			return nil // The copy that was signalled is gone.
 		}
-	}
+		content, err = readPasteboard(pb)
+		return err
+	})
+	return content, err
 }
 
 func (c *macClipboard) WriteText(text string) error {

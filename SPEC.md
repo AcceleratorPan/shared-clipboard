@@ -256,7 +256,7 @@ type Clipboard interface {
 
 - Linux: at once. A second notification for the same copy is harmless, because the content is recognised.
 - Windows: when no further change followed for 15 ms. Some programs open and fill the clipboard several times for one copy, and must not find it locked.
-- macOS: 30 ms after a new `changeCount` was seen. Programs clear the pasteboard and fill it afterwards without another change of the count, and a password manager may add its marker last. If `Read` finds nothing after a change, it looks again after 50 ms, up to 3 times.
+- macOS: once the pasteboard has content and has not grown for 30 ms, or 60 ms for files. Programs clear the pasteboard, which changes `changeCount`, and write the items afterwards one by one without another change, and a password manager may add its marker last. After a new count the agent therefore looks at the number of items and at the types of the last one, every 15 ms for the first 0.5 s and then every 100 ms until 5 s have passed. If the copy grows after it was signalled, it is signalled again. If `Read` finds nothing after a change, it looks again after 50 ms, up to 3 times.
 
 No adapter may have a timer or a poll running while nothing happens, except the poll on macOS.
 

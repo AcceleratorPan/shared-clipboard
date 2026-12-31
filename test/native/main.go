@@ -95,9 +95,10 @@ func (c *check) run(install bool) {
 	}
 
 	fmt.Println("This check uses the clipboard for about a minute. Please avoid copying until it finishes.")
+	start := time.Now()
 	saved, err := c.clip(c.ctx, "read", "")
 	if err != nil {
-		c.failure("cannot save clipboard text with " + tool)
+		c.failure(fmt.Sprintf("cannot save clipboard text with %s, gave up after %s", tool, time.Since(start).Round(time.Second)))
 		return
 	}
 	defer func() {

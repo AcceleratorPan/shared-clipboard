@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -128,7 +129,7 @@ func compare(paths []string, entries []entry) error {
 		}
 	}
 	if len(want) != 0 {
-		return errors.New("missing file or folder")
+		return fmt.Errorf("%d of %d sample files and folders missing", len(want), len(entries))
 	}
 	return nil
 }
@@ -139,29 +140,25 @@ func incoming() string {
 }
 
 func (c *check) pasted(files []entry) error {
-	var paths []string
-	err := c.until("expected file list did not reach clipboard", func() bool {
+	last := errors.New("no file list on the clipboard")
+	err := c.until("timed out", func() bool {
 		list, err := c.clip(c.ctx, "paths", "")
 		if err != nil || list == "" {
 			return false
 		}
-		paths = strings.Split(list, "\n")
+		paths := strings.Split(list, "\n")
 		for _, p := range paths {
 			if filepath.Dir(filepath.Dir(p)) != incoming() {
 				return false
 			}
 		}
-		for _, p := range paths {
-			if filepath.Base(p) == files[0].Path {
-				return true
-			}
-		}
-		return false
+		last = compare(paths, files)
+		return last == nil
 	})
 	if err != nil {
-		return err
+		return fmt.Errorf("pasted files: %w", errors.Join(err, last))
 	}
-	return compare(paths, files)
+	return nil
 }
 
 func (c *check) receiveTree() error {

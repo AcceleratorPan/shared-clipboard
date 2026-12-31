@@ -71,7 +71,7 @@ exit 0
 `
 
 func (c *check) clip(ctx context.Context, action, data string) (string, error) {
-	ctx, stop := context.WithTimeout(ctx, 12*time.Second)
+	ctx, stop := context.WithTimeout(ctx, time.Minute) // The first start of PowerShell can be slow.
 	defer stop()
 	path := filepath.Join(c.dir, "clipboard.txt")
 	read := action == "read" || action == "paths"
