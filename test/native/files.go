@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -185,6 +186,21 @@ func (c *check) sendFiles(files []entry, manual bool) error {
 	if err != nil {
 		return err
 	}
+	if err := c.sendPaths(paths, files, manual); err != nil {
+		// Tell a copy that the agent missed from one that is not there.
+		list, _ := c.clip(c.ctx, "paths", "")
+		n := 0
+		for _, p := range paths {
+			if slices.Contains(strings.Split(list, "\n"), p) {
+				n++
+			}
+		}
+		return fmt.Errorf("%w (%s sees %d of %d copied items)", err, tool, n, len(paths))
+	}
+	return nil
+}
+
+func (c *check) sendPaths(paths []string, files []entry, manual bool) error {
 	before := c.commits.Load()
 	stream := !manual && len(files[0].Data) > proto.SmallFiles
 	var release func()

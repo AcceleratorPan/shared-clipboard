@@ -83,6 +83,11 @@ func (c *check) run(install bool) {
 	}
 	c.dir = dir
 	defer func() {
+		if c.fail > 0 {
+			cache, _ := os.UserCacheDir()
+			log, _ := os.ReadFile(filepath.Join(cache, "sclip", "agent.log"))
+			fmt.Printf("Log of the agent:\n%s", log)
+		}
 		if os.RemoveAll(dir) != nil {
 			c.failure("could not remove temporary home")
 		}
