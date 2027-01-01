@@ -131,3 +131,7 @@ test/all.sh
 ```
 
 `test/e2e` runs a server and two Linux desktops, `test/gnome` the agent in a GNOME Wayland session, `test/wine` the Windows programs, and `test/native` tries `sclip-check` itself. `test/bench/run.sh DIR` measures the speed and the idle cost of the programs in a folder; it takes about 23 minutes and needs a quiet machine. Each has a `RESULT.md` with its last result. On GitHub, every push builds the archives and runs `sclip-check` from them on real Macs, Windows computers and Linux; a tag such as `v1.0.0` also publishes them. [SPEC.md](SPEC.md) describes the design.
+
+## License
+
+[MIT](LICENSE). The libraries in `vendor/` keep their own licenses; each release archive lists them in `THIRD_PARTY_LICENSES.txt`.

@@ -19,7 +19,7 @@ mkdir -p "$out"
 for system in linux-amd64 linux-arm64 macos-amd64 macos-arm64 windows-amd64 windows-arm64; do
 	name=sclip-$1-$system
 	mkdir "$out/$name"
-	cp dist/$system/* README.md "$out/THIRD_PARTY_LICENSES.txt" "$out/$name/"
+	cp dist/$system/* README.md LICENSE "$out/THIRD_PARTY_LICENSES.txt" "$out/$name/"
 	case $system in
 	linux-*) cp packaging/sclipd.service "$out/$name/" ;;
 	esac
